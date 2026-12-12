@@ -1,0 +1,807 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Triple Tile Master 🧩 - More Emoji Tiles! 🍓🦄</title>
+<style>
+        :root {
+            --bg-gradient: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+            --board-bg: rgba(255, 255, 255, 0.4);
+            --tile-bg: #ffffff;
+            --tile-shadow: #cbd5e1;
+            --text-color: #333333;
+            --tray-bg: rgba(255, 255, 255, 0.6);
+            --tray-border: #cbd5e1;
+            --btn-bg: #3b82f6;
+            --btn-hover: #2563eb;
+        }
+ 
+        body.theme-animals {
+            --bg-gradient: linear-gradient(135deg, #d4fc79 0%, #96e6a1 100%);
+            --tile-bg: #fffbeb;
+            --tile-shadow: #fcd34d;
+            --tray-border: #fcd34d;
+            --btn-bg: #10b981;
+            --btn-hover: #059669;
+        }
+ 
+        body.theme-food {
+            --bg-gradient: linear-gradient(135deg, #ff9a9e 0%, #fecfef 100%);
+            --tile-bg: #fff7ed;
+            --tile-shadow: #fdba74;
+            --tray-border: #fdba74;
+            --btn-bg: #f97316;
+            --btn-hover: #ea580c;
+        }
+ 
+        body.theme-cute {
+            --bg-gradient: linear-gradient(135deg, #fbc2eb 0%, #a6c1ee 100%);
+            --tile-bg: #ffffff;
+            --tile-shadow: #f472b6;
+            --tray-border: #f472b6;
+            --btn-bg: #ec4899;
+            --btn-hover: #db2777;
+        }
+ 
+        * {
+            box-sizing: border-box;
+            user-select: none;
+        }
+ 
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: var(--bg-gradient);
+            color: var(--text-color);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 10px;
+            transition: background 0.5s ease;
+        }
+ 
+        .screen {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            width: 100%;
+            max-width: 420px;
+            animation: fadeIn 0.3s ease-in-out;
+        }
+ 
+        .screen.active {
+            display: flex;
+        }
+ 
+        .start-card {
+            background: rgba(255, 255, 255, 0.55);
+            backdrop-filter: blur(10px);
+            padding: 50px 30px;
+            border-radius: 24px;
+            text-align: center;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            width: 100%;
+        }
+ 
+        .start-card h1 {
+            font-size: 2rem;
+            margin-bottom: 5px;
+        }
+ 
+        .start-card p {
+            font-size: 0.95rem;
+            margin-bottom: 25px;
+            opacity: 0.85;
+        }
+ 
+        .menu-btns {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            width: 100%;
+        }
+ 
+        .level-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+            width: 100%;
+            margin: 15px 0;
+            padding: 4px;
+        }
+ 
+        .level-btn {
+            aspect-ratio: 1;
+            background: var(--tile-bg);
+            border-radius: 12px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 3px 6px rgba(0,0,0,0.1);
+            transition: all 0.15s ease;
+        }
+ 
+        .level-btn:hover:not(.locked) {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 10px rgba(0,0,0,0.15);
+        }
+ 
+        .level-btn.locked {
+            background: rgba(200, 200, 200, 0.4);
+            color: #888;
+            cursor: not-allowed;
+            filter: grayscale(1);
+            box-shadow: none;
+        }
+ 
+        header {
+            text-align: center;
+            width: 100%;
+        }
+ 
+        .controls-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+            background: var(--board-bg);
+            padding: 8px 14px;
+            border-radius: 18px;
+            backdrop-filter: blur(5px);
+            width: 100%;
+        }
+ 
+        .sound-controls {
+            display: flex;
+            gap: 6px;
+        }
+ 
+        .icon-btn {
+            padding: 6px 10px;
+            font-size: 1.1rem;
+            border-radius: 10px;
+            background: var(--tile-bg);
+            color: var(--text-color);
+            border: 1px solid var(--tray-border);
+            cursor: pointer;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+ 
+        .stats-info {
+            font-size: 1rem;
+            font-weight: bold;
+        }
+ 
+        select {
+            padding: 5px 10px;
+            border-radius: 10px;
+            border: 1px solid var(--tray-border);
+            background: var(--tile-bg);
+            color: var(--text-color);
+            font-weight: bold;
+            cursor: pointer;
+            outline: none;
+        }
+ 
+        #game-board {
+            position: relative;
+            width: 360px;
+            height: 380px;
+            margin: 5px 0;
+        }
+ 
+        .tile {
+            position: absolute;
+            width: 52px;
+            height: 52px;
+            background: var(--tile-bg);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.75rem;
+            cursor: pointer;
+            box-shadow: 0 4px 0 var(--tile-shadow), 0 6px 10px rgba(0,0,0,0.15);
+            transition: transform 0.15s ease, filter 0.2s ease;
+        }
+ 
+        .tile:active {
+            transform: translateY(2px);
+            box-shadow: 0 2px 0 var(--tile-shadow), 0 3px 6px rgba(0,0,0,0.12);
+        }
+ 
+        .tile.blocked {
+            filter: brightness(0.55) grayscale(0.4);
+            cursor: not-allowed;
+            box-shadow: 0 2px 0 rgba(0,0,0,0.2);
+        }
+ 
+        .tray-container {
+            background: var(--tray-bg);
+            backdrop-filter: blur(8px);
+            padding: 8px;
+            border-radius: 16px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.12);
+        }
+ 
+        #tray {
+            display: flex;
+            gap: 5px;
+            width: 345px;
+            height: 60px;
+            background: rgba(0, 0, 0, 0.05);
+            border: 2px solid var(--tray-border);
+            border-radius: 10px;
+            padding: 3px;
+            align-items: center;
+            justify-content: flex-start;
+        }
+ 
+        .tray-slot {
+            width: 43px;
+            height: 52px;
+            background: var(--tile-bg);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.6rem;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            animation: popIn 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+ 
+        .action-btns {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+        }
+ 
+        button {
+            padding: 10px 20px;
+            font-size: 0.95rem;
+            font-weight: bold;
+            color: white;
+            background: var(--btn-bg);
+            border: none;
+            border-radius: 16px;
+            cursor: pointer;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+            transition: background 0.2s, transform 0.1s;
+        }
+ 
+        button:hover {
+            background: var(--btn-hover);
+        }
+ 
+        button:active {
+            transform: scale(0.96);
+        }
+ 
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(4px);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+ 
+        .modal-overlay.active {
+            display: flex;
+            animation: fadeIn 0.25s ease;
+        }
+ 
+        .modal-content {
+            background: #ffffff;
+            color: #333;
+            padding: 25px;
+            border-radius: 20px;
+            max-width: 340px;
+            width: 100%;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+ 
+        @keyframes popIn {
+            0% { transform: scale(0.5); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+ 
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+</style>
+</head>
+<body class="theme-fruits">
+ 
+<!-- Tutorial Modal -->
+<div id="tutorial-modal" class="modal-overlay">
+    <div class="modal-content">
+        <h3 style="margin-top:0;">📖 วิธีเล่น Triple Tile 🧩</h3>
+        <p style="font-size:0.95rem; line-height:1.6; text-align:left;">
+            1. แตะอิโมจิเพื่อเก็บลงถาดด้านล่าง 📥<br>
+            2. จับคู่ **อิโมจิเหมือนกัน 3 ชิ้น** เพื่อทำลาย 💥<br>
+            3. ปลดล็อกกระเบื้องที่โดนทับอยู่เรื่อยๆ 🧅<br>
+            4. อย่าให้ถาดเต็ม 7 ช่องนะ! ⚠️
+        </p>
+        <button onclick="closeTutorial()" style="width: 100%; margin-top: 10px;">เข้าใจแล้ว ลุยเลย! 🚀</button>
+    </div>
+</div>
+ 
+<!-- Start Screen -->
+<div id="start-screen" class="screen active">
+    <div class="start-card">
+        <h1>Triple Tile Master 🧩</h1>
+        <p>จับคู่อิโมจิน่ารัก</p>
+        <div class="menu-btns">
+            <button onclick="playCurrentUnlockedLevel()">▶️ เล่นต่อ (ด่าน <span id="current-unlocked-text">1</span>)</button>
+            <button onclick="showScreen('level-screen')">🗺️ เลือกด่าน</button>
+        </div>
+    </div>
+</div>
+ 
+<!-- Level Select Screen -->
+<div id="level-screen" class="screen">
+    <h2 style="margin-bottom:0;">🗺️ เลือกด่าน</h2>
+    <div class="level-grid" id="level-grid"></div>
+    <button onclick="showScreen('start-screen')">🔙 หน้าหลัก</button>
+</div>
+ 
+<!-- Gameplay Screen -->
+<div id="game-screen" class="screen">
+    <header>
+        <div class="controls-bar">
+            <div class="stats-info">
+                🏆 ด่าน: <span id="level-display">1</span> / 20
+            </div>
+            <div class="sound-controls">
+                <button id="sfx-btn" class="icon-btn" onclick="toggleSFX()" title="สลับเสียง SFX">🔊</button>
+                <button id="bgm-btn" class="icon-btn" onclick="toggleBGM()" title="สลับเสียง BGM">🎵</button>
+            </div>
+            <select id="theme-select" onchange="changeTheme(this.value)">
+                <option value="theme-fruits">🍎 ผลไม้สดใส  </option>
+                <option value="theme-animals">🦊 แก๊งสัตว์น่ารัก </option>
+                <option value="theme-food">ขนมอร่อย 🍩🍔 </option>
+                <option value="theme-cute">ของกุ๊กกิ๊ก 🧸🎀 </option>
+            </select>
+        </div>
+    </header>
+    <div id="game-board"></div>
+    <div class="tray-container">
+        <div id="tray"></div>
+    </div>
+    <div class="action-btns">
+        <button onclick="restartLevel()">🔄 เริ่มใหม่</button>
+        <button onclick="showScreen('level-screen')">🗺️ เลือกด่าน</button>
+    </div>
+</div>
+ 
+<script>
+        const TOTAL_LEVELS = 20;
+ 
+        const THEME_ICONS = {
+            'theme-fruits': [
+                '🍎', '🍓', '🍌', '🥑', '🍊', '🍇', '🍉', '🍍', '🍒', '🥝',
+                '🫐', '🍑', '🍋', '🍐', '🥭', '🥥', '🍈', '🍏', '🍅', '🌽', '🥦', '🥕'
+            ],
+            'theme-animals': [
+                '🦊', '🐱', '🐶', '🐼', '🦁', '🐯', '🐸', '🐵', '🐰', '🦄',
+                '🐨', '🐷', '🐥', '🐙', '🐻', '🐝', '🐞', '🦆', '🦔', '🦩', '🐧', '🐬'
+            ],
+            'theme-food': [
+                '🍩', '🍕', '🍔', '🍟', '🌭', '🍦', '🍣', '🌮', '🥨', '🍰',
+                '🥞', '🥟', '🧁', '🍡', '🍧', '🥐', '🍪', '🧇', '🍿', '🍞', '🍳', '🍫'
+            ],
+            'theme-cute': [
+                '🧸', '🎀', '🎈', '💖', '👑', '🌟', '🦄', '🎨', '🎁', '🔮',
+                '💎', '🍀', '🌸', '🌼', '🍭', '🧸', '🐥', '🍬', '✨', '🐣', '🍄', '🌷'
+            ]
+        };
+ 
+        let currentIconPool = THEME_ICONS['theme-fruits'];
+        let maxUnlockedLevel = parseInt(localStorage.getItem('tripleTile_maxLevel20')) || 1;
+        let currentLevel = 1;
+        let tiles = [];
+        let tray = [];
+        let isAnimating = false;
+ 
+        const boardEl = document.getElementById('game-board');
+        const trayEl = document.getElementById('tray');
+        const levelEl = document.getElementById('level-display');
+        const MAX_TRAY_SLOTS = 7;
+ 
+        document.getElementById('current-unlocked-text').innerText = maxUnlockedLevel;
+ 
+        /* ================= WEB AUDIO API SOUND SYSTEM ================= */
+        let audioCtx = null;
+        let sfxEnabled = true;
+        let bgmEnabled = false;
+        let bgmInterval = null;
+ 
+        function initAudio() {
+            if (!audioCtx) {
+                const AudioContext = window.AudioContext || window.webkitAudioContext;
+                audioCtx = new AudioContext();
+            }
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }
+ 
+        function playSound(type) {
+            if (!sfxEnabled) return;
+            initAudio();
+ 
+            const now = audioCtx.currentTime;
+ 
+            if (type === 'click') {
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(450, now);
+                osc.frequency.exponentialRampToValueAtTime(800, now + 0.08);
+                gain.gain.setValueAtTime(0.3, now);
+                gain.gain.exponentialRampToValueAtTime(0.01, now + 0.08);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start(now);
+                osc.stop(now + 0.08);
+            }
+            else if (type === 'match') {
+                const notes = [523.25, 659.25, 783.99, 1046.50]; // C5, E5, G5, C6
+                notes.forEach((freq, idx) => {
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(freq, now + idx * 0.05);
+                    gain.gain.setValueAtTime(0.3, now + idx * 0.05);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + idx * 0.05 + 0.15);
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    osc.start(now + idx * 0.05);
+                    osc.stop(now + idx * 0.05 + 0.15);
+                });
+            }
+            else if (type === 'win') {
+                const winNotes = [440, 554.37, 659.25, 880]; // A4, C#5, E5, A5
+                winNotes.forEach((freq, idx) => {
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(freq, now + idx * 0.12);
+                    gain.gain.setValueAtTime(0.3, now + idx * 0.12);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + idx * 0.12 + 0.3);
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    osc.start(now + idx * 0.12);
+                    osc.stop(now + idx * 0.12 + 0.3);
+                });
+            }
+            else if (type === 'lose') {
+                const loseNotes = [300, 260, 220, 180];
+                loseNotes.forEach((freq, idx) => {
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(freq, now + idx * 0.1);
+                    gain.gain.setValueAtTime(0.2, now + idx * 0.1);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + idx * 0.1 + 0.15);
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    osc.start(now + idx * 0.1);
+                    osc.stop(now + idx * 0.1 + 0.15);
+                });
+            }
+        }
+ 
+        function toggleSFX() {
+            sfxEnabled = !sfxEnabled;
+            document.getElementById('sfx-btn').innerText = sfxEnabled ? '🔊' : '🔇';
+        }
+ 
+        function toggleBGM() {
+            bgmEnabled = !bgmEnabled;
+            document.getElementById('bgm-btn').innerText = bgmEnabled ? '🎵' : '🔇';
+            if (bgmEnabled) {
+                initAudio();
+                startBGM();
+            } else {
+                stopBGM();
+            }
+        }
+ 
+        function startBGM() {
+            stopBGM();
+            let noteIdx = 0;
+            const melody = [261.63, 329.63, 392.00, 523.25, 392.00, 329.63]; // C-E-G-C-G-E
+            bgmInterval = setInterval(() => {
+                if (!bgmEnabled || !audioCtx) return;
+                const now = audioCtx.currentTime;
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(melody[noteIdx], now);
+                gain.gain.setValueAtTime(0.05, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.4);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start(now);
+                osc.stop(now + 0.4);
+                noteIdx = (noteIdx + 1) % melody.length;
+            }, 500);
+        }
+ 
+        function stopBGM() {
+            if (bgmInterval) {
+                clearInterval(bgmInterval);
+                bgmInterval = null;
+            }
+        }
+ 
+        /* ================= GAME LOGIC ================= */
+ 
+        function showScreen(screenId) {
+            initAudio();
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById(screenId).classList.add('active');
+            if (screenId === 'level-screen') {
+                renderLevelSelect();
+            }
+        }
+ 
+        function playCurrentUnlockedLevel() {
+            startLevel(maxUnlockedLevel);
+        }
+ 
+        function renderLevelSelect() {
+            const grid = document.getElementById('level-grid');
+            grid.innerHTML = '';
+ 
+            for (let i = 1; i <= TOTAL_LEVELS; i++) {
+                const btn = document.createElement('div');
+                btn.classList.add('level-btn');
+                const isLocked = i > maxUnlockedLevel;
+ 
+                if (isLocked) {
+                    btn.classList.add('locked');
+                    btn.innerHTML = `<span>${i}</span><span>🔒</span>`;
+                } else {
+                    btn.innerHTML = `<span>${i}</span>${i < maxUnlockedLevel ? '<span style="color:#f59e0b;font-size:0.7rem;">ผ่านแล้ว</span>' : '🔥'}`;
+                    btn.addEventListener('click', () => startLevel(i));
+                }
+                grid.appendChild(btn);
+            }
+        }
+ 
+        function startLevel(lvl) {
+            currentLevel = lvl;
+            showScreen('game-screen');
+            loadLevel(currentLevel);
+ 
+            if (currentLevel === 1) {
+                document.getElementById('tutorial-modal').classList.add('active');
+            }
+        }
+ 
+        function closeTutorial() {
+            document.getElementById('tutorial-modal').classList.remove('active');
+        }
+ 
+        function generateLayoutForLevel(lvl) {
+            const layout = [];
+           
+            let baseSets = 8 + (lvl * 2);
+            if (lvl === 1) baseSets = 8;
+            const tileCount = baseSets * 3;
+ 
+            const cols = [15, 65, 115, 165, 215, 265];
+            const rows = [15, 65, 115, 165, 215, 265];
+ 
+            let seed = lvl * 8888;
+            function pseudoRandom() {
+                seed = (seed * 9301 + 49297) % 233280;
+                return seed / 233280;
+            }
+ 
+            let added = 0;
+            let layer = 0;
+ 
+            while (added < tileCount) {
+                const offsetX = Math.floor(pseudoRandom() * 25) * (layer % 2 === 0 ? 1 : -1);
+                const offsetY = Math.floor(pseudoRandom() * 25) * (layer % 3 === 0 ? 1 : -1);
+ 
+                for (let r of rows) {
+                    for (let c of cols) {
+                        if (added >= tileCount) break;
+ 
+                        if (pseudoRandom() > 0.3) {
+                            layout.push({
+                                layer: layer,
+                                x: Math.max(10, Math.min(290, c + offsetX)),
+                                y: Math.max(10, Math.min(310, r + offsetY))
+                            });
+                            added++;
+                        }
+                    }
+                }
+                layer++;
+            }
+ 
+            return layout;
+        }
+ 
+        function loadLevel(lvl) {
+            tray = [];
+            renderTray();
+ 
+            const layoutConfig = generateLayoutForLevel(lvl);
+            const totalTilesCount = layoutConfig.length - (layoutConfig.length % 3);
+            const setsNeeded = totalTilesCount / 3;
+ 
+            const activeIconTypes = Math.min(5 + Math.floor(lvl * 0.8), currentIconPool.length);
+            const availableIcons = currentIconPool.slice(0, activeIconTypes);
+ 
+            let pool = [];
+            for (let i = 0; i < setsNeeded; i++) {
+                const randomIcon = availableIcons[Math.floor(Math.random() * availableIcons.length)];
+                pool.push(randomIcon, randomIcon, randomIcon);
+            }
+ 
+            pool.sort(() => Math.random() - 0.5);
+ 
+            tiles = [];
+            for (let i = 0; i < totalTilesCount; i++) {
+                tiles.push({
+                    id: i,
+                    icon: pool[i],
+                    layer: layoutConfig[i].layer,
+                    x: layoutConfig[i].x,
+                    y: layoutConfig[i].y,
+                    isBlocked: false,
+                    inTray: false
+                });
+            }
+ 
+            levelEl.innerText = currentLevel;
+            updateTileStates();
+            renderBoard();
+        }
+ 
+        function updateTileStates() {
+            const TILE_SIZE = 50;
+            tiles.forEach(tileA => {
+                if (tileA.inTray) return;
+                let blocked = false;
+ 
+                tiles.forEach(tileB => {
+                    if (tileB.inTray || tileA.id === tileB.id) return;
+                   
+                    if (tileB.layer > tileA.layer) {
+                        const overlapX = Math.abs(tileA.x - tileB.x) < TILE_SIZE;
+                        const overlapY = Math.abs(tileA.y - tileB.y) < TILE_SIZE;
+                        if (overlapX && overlapY) blocked = true;
+                    }
+                });
+ 
+                tileA.isBlocked = blocked;
+            });
+        }
+ 
+        function renderBoard() {
+            boardEl.innerHTML = '';
+            tiles.forEach(tile => {
+                if (tile.inTray) return;
+ 
+                const el = document.createElement('div');
+                el.classList.add('tile');
+                if (tile.isBlocked) el.classList.add('blocked');
+ 
+                el.style.left = `${tile.x}px`;
+                el.style.top = `${tile.y}px`;
+                el.style.zIndex = tile.layer * 10;
+                el.innerText = tile.icon;
+ 
+                el.addEventListener('click', () => onTileClick(tile));
+                boardEl.appendChild(el);
+            });
+        }
+ 
+        async function onTileClick(tile) {
+            if (tile.isBlocked || tile.inTray || isAnimating || tray.length >= MAX_TRAY_SLOTS) return;
+ 
+            playSound('click');
+            tile.inTray = true;
+ 
+            const lastIndex = tray.findLastIndex(t => t.icon === tile.icon);
+            if (lastIndex !== -1) {
+                tray.splice(lastIndex + 1, 0, tile);
+            } else {
+                tray.push(tile);
+            }
+ 
+            updateTileStates();
+            renderBoard();
+            renderTray();
+ 
+            await checkMatch3();
+            checkGameStatus();
+        }
+ 
+        function renderTray() {
+            trayEl.innerHTML = '';
+            tray.forEach(tile => {
+                const slot = document.createElement('div');
+                slot.classList.add('tray-slot');
+                slot.innerText = tile.icon;
+                trayEl.appendChild(slot);
+            });
+        }
+ 
+        async function checkMatch3() {
+            const counts = {};
+            tray.forEach(tile => {
+                counts[tile.icon] = (counts[tile.icon] || 0) + 1;
+            });
+ 
+            for (const icon in counts) {
+                if (counts[icon] === 3) {
+                    isAnimating = true;
+                    await new Promise(res => setTimeout(res, 180));
+                    playSound('match');
+                    tray = tray.filter(tile => tile.icon !== icon);
+                    renderTray();
+                    isAnimating = false;
+                    break;
+                }
+            }
+        }
+ 
+        function checkGameStatus() {
+            const remainingTiles = tiles.filter(t => !t.inTray);
+ 
+            if (remainingTiles.length === 0 && tray.length === 0) {
+                playSound('win');
+                setTimeout(() => {
+                    alert(`🎉 ยินดีด้วย! คุณผ่านด่านที่ ${currentLevel} แล้ว! 🏆`);
+                    if (currentLevel >= maxUnlockedLevel && currentLevel < TOTAL_LEVELS) {
+                        maxUnlockedLevel = currentLevel + 1;
+                        localStorage.setItem('tripleTile_maxLevel20', maxUnlockedLevel);
+                        document.getElementById('current-unlocked-text').innerText = maxUnlockedLevel;
+                    }
+                    showScreen('level-screen');
+                }, 150);
+                return;
+            }
+ 
+            if (tray.length >= MAX_TRAY_SLOTS) {
+                playSound('lose');
+                setTimeout(() => {
+                    alert(`❌ Game Over! ถาดเต็มแล้ว ลองใหม่อีกครั้งนะ `);
+                    loadLevel(currentLevel);
+                }, 150);
+            }
+        }
+ 
+        function changeTheme(themeName) {
+            document.body.className = themeName;
+            currentIconPool = THEME_ICONS[themeName] || THEME_ICONS['theme-fruits'];
+            loadLevel(currentLevel);
+        }
+ 
+        function restartLevel() {
+            loadLevel(currentLevel);
+        }
+</script>
+</body>
+</html>
